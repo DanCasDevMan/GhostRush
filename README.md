@@ -1,59 +1,38 @@
-# GhostRush
+# Ghost Rush 👻
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.26.
+Short minigames you can play alone. Each game remembers your best run as a **ghost** that races you next time. Send a coworker a **challenge link** and they race your ghost on exactly the same puzzles.
 
-## Development server
+| Game        | Time | Idea                                                     |
+| ----------- | ---- | -------------------------------------------------------- |
+| Quick Math  | 30s  | Pick the right answer (or press 1–4); sums get harder     |
+| Target Tap  | 30s  | Hit targets before they fade; faster hits score more     |
+| Memory Grid | 45s  | Repeat the lit cells; patterns grow                      |
+| Angle Eye   | 30s  | Guess the angle in degrees; within 2° is a bullseye      |
+| Type Burst  | 30s  | Type office words as fast as you can                     |
 
-To start a local development server, run:
+Correct answers in a row build a combo worth up to double points. A mistake breaks it.
 
-```bash
-ng serve
+## How it works
+
+Angular 21 (standalone components, signals, zoneless). There is no server.
+
+```
+core/session.ts   one run: clock, score, combo, the score timeline, and the ghost being raced
+core/ghost.ts     best runs in localStorage, and challenge links (the ghost is base64 in the URL)
+core/rng.ts       seeded random numbers: a challenge replays the same seed, so the puzzles match
+games/*.ts        the minigames; each injects GameSession and calls hit / miss / add
+games/registry.ts the list of games
+pages/            home and play screens
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+To add a minigame, write a component that injects `GameSession`, takes its randomness from `session.rng`, and reports points. Then add it to `GAMES` in `games/registry.ts`.
 
-## Code scaffolding
+## Run it
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+npx ng serve --port 4400
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Deploy
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`render.yaml` describes a free Render **static site**. In Render, choose **New > Blueprint** and pick this repo. Render builds it with `ng build` and serves `dist/ghost-rush/browser`. Every path is rewritten to `index.html` so challenge links work.
